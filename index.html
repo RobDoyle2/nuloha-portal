@@ -16,6 +16,13 @@
 
   .plain{color:#fff;font-size:20px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:8px}
 
+  /* Burger menu (top left) */
+  #burger{position:fixed;top:16px;left:16px;z-index:8;width:52px;height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+  #backdrop{display:none;position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.45)}
+  #backdrop.open{display:block}
+  #menu{position:fixed;top:0;bottom:0;left:0;z-index:7;width:min(340px,86vw);padding:84px 16px 24px;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:20px;background:#0f2a4a;box-shadow:4px 0 24px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
+  #menu.open{transform:none;visibility:visible}
+
   /* In-page viewer: keeps the address bar on nuloha.com */
   #viewer{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:#0f2a4a}
   #viewer.open{display:flex}
@@ -40,33 +47,37 @@
     </div>
   </div>
 
-  <div class="group">
-    <button aria-expanded="false">Organizing</button>
-    <div class="list">
-      <a href="#my-organizer" data-src="https://robdoyle2.github.io/MyOrganizerClaude/">🗂️ My Organizer</a>
-      <a href="#backup-dr-project" data-src="https://robdoyle2.github.io/Project-Manager-bk-and-DR-/Backup-DR-Project.html">💾 Programme Manager</a>
-      <a href="#my-medical-family" data-src="https://robdoyle2.github.io/my-medical-family/">🩺 My Medical Family</a>
-    </div>
-  </div>
-
-  <div class="group">
-    <button aria-expanded="false">Hobbies</button>
-    <div class="list">
-      <a href="#speaking-course" data-src="https://robdoyle2.github.io/communication-programme/">🗣️ Speaking Course</a>
-      <a href="#kayaking-trip-planner" data-src="https://robdoyle2.github.io/kayaking-trip-planner/">🛶 Kayaking Trip Planner</a>
-      <a href="#house-extension" data-src="https://robdoyle2.github.io/house-extension/">🏗️ House Extension</a>
-    </div>
-  </div>
-
-  <div class="group">
-    <button aria-expanded="false">Work</button>
-    <div class="list">
-      <a href="#cve" data-src="https://robdoyle2.github.io/CVE/">🛡️ CVE</a>
-      <a href="#vulnscan" data-src="https://robdoyle2.github.io/vulnscan/">🔍 Vulnscan</a>
-    </div>
-  </div>
-
   <a class="plain" href="https://kidscreate.nuloha.com">Kids Create Games For Kids</a>
+
+  <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
+  <div id="backdrop"></div>
+  <nav id="menu" aria-label="Menu">
+    <div class="group">
+      <button aria-expanded="false">Organizing</button>
+      <div class="list">
+        <a href="#my-organizer" data-src="https://robdoyle2.github.io/MyOrganizerClaude/">🗂️ My Organizer</a>
+        <a href="#backup-dr-project" data-src="https://robdoyle2.github.io/Project-Manager-bk-and-DR-/Backup-DR-Project.html">💾 Programme Manager</a>
+        <a href="#my-medical-family" data-src="https://robdoyle2.github.io/my-medical-family/">🩺 My Medical Family</a>
+      </div>
+    </div>
+
+    <div class="group">
+      <button aria-expanded="false">Hobbies</button>
+      <div class="list">
+        <a href="#speaking-course" data-src="https://robdoyle2.github.io/communication-programme/">🗣️ Speaking Course</a>
+        <a href="#kayaking-trip-planner" data-src="https://robdoyle2.github.io/kayaking-trip-planner/">🛶 Kayaking Trip Planner</a>
+        <a href="#house-extension" data-src="https://robdoyle2.github.io/house-extension/">🏗️ House Extension</a>
+      </div>
+    </div>
+
+    <div class="group">
+      <button aria-expanded="false">Work</button>
+      <div class="list">
+        <a href="#cve" data-src="https://robdoyle2.github.io/CVE/">🛡️ CVE</a>
+        <a href="#vulnscan" data-src="https://robdoyle2.github.io/vulnscan/">🔍 Vulnscan</a>
+      </div>
+    </div>
+  </nav>
 
   <div id="viewer">
     <div id="bar"><button id="back">← Nuloha</button><span id="name"></span></div>
@@ -86,6 +97,20 @@
       };
     });
 
+    var burger=document.getElementById('burger'),
+        menu=document.getElementById('menu'),
+        backdrop=document.getElementById('backdrop');
+    function setMenu(o){
+      menu.classList.toggle('open',o);
+      backdrop.classList.toggle('open',o);
+      burger.setAttribute('aria-expanded',o);
+      burger.innerHTML=o?'&#10005;':'&#9776;';
+    }
+    burger.onclick=function(){setMenu(!menu.classList.contains('open'))};
+    backdrop.onclick=function(){setMenu(false)};
+    menu.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false)});
+
     function closeViewer(){
       viewer.classList.remove('open');
       frame.src='about:blank';
@@ -104,9 +129,10 @@
         closeViewer();
       }
     }
-    // Clicking "Nuloha" (title or the bar button) returns to the four-button start page
+    // Clicking "Nuloha" (title or the bar button) returns to the start page
     function goHome(){
       closeViewer();
+      setMenu(false);
       lists.forEach(function(l){
         l.classList.remove('open');
         l.previousElementSibling.setAttribute('aria-expanded','false');
