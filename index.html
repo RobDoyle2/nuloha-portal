@@ -20,8 +20,17 @@
   #burger{position:fixed;top:16px;left:16px;z-index:8;width:52px;height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:30px;line-height:1;cursor:pointer}
   #backdrop{display:none;position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.45)}
   #backdrop.open{display:block}
-  #menu{position:fixed;top:0;bottom:0;left:0;z-index:7;width:min(340px,86vw);padding:84px 16px 24px;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:20px;background:#0f2a4a;box-shadow:4px 0 24px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
+  #menu{position:fixed;top:0;bottom:0;left:0;z-index:7;width:min(340px,86vw);padding:84px 0 24px;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:0;background:#0f2a4a;text-align:left;box-shadow:4px 0 24px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
   #menu.open{transform:none;visibility:visible}
+  /* traditional list style inside the menu: category rows with pull-outs */
+  #menu .group{align-items:stretch;gap:0;max-width:none;border-top:1px solid rgba(255,255,255,.14)}
+  #menu .group:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+  #menu .group>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 20px;border-radius:0;background:none;color:#fff;font-size:21px;font-weight:700;text-align:left}
+  #menu .group>button::after{content:"\203A";font-size:30px;line-height:1;transition:transform .2s}
+  #menu .group>button[aria-expanded="true"]::after{transform:rotate(90deg)}
+  #menu .group>button:hover,#menu .list a:hover{background:rgba(255,255,255,.08)}
+  #menu .list{gap:0;padding:0 0 8px;background:rgba(0,0,0,.18)}
+  #menu .list a{border-radius:0;background:none;padding:14px 20px 14px 32px;font-size:18px;font-weight:500;text-align:left}
 
   /* In-page viewer: keeps the address bar on nuloha.com */
   #viewer{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:#0f2a4a}
@@ -92,6 +101,12 @@
 
     document.querySelectorAll('.group>button').forEach(function(b){
       b.onclick=function(){
+        // inside the burger menu only one category is open at a time
+        if(b.closest('#menu')){
+          document.querySelectorAll('#menu .group>button').forEach(function(o){
+            if(o!==b){o.setAttribute('aria-expanded','false');o.nextElementSibling.classList.remove('open')}
+          });
+        }
         var o=b.nextElementSibling.classList.toggle('open');
         b.setAttribute('aria-expanded',o);
       };
